@@ -108,10 +108,7 @@ export function CommandMenu() {
                     Open LinkedIn
                   </Command.Item>
                   <Command.Item 
-                    onSelect={() => runCommand(() => {
-                      // Placeholder logic for resume download
-                      alert("Downloading Resume...");
-                    })}
+                    onSelect={() => runCommand(() => window.open("/FENDI_ANDRIYANTO_RESUME.pdf", "_blank"))}
                     className="flex items-center px-2 py-2.5 text-sm text-foreground rounded-md cursor-pointer aria-selected:bg-white/10 transition-colors"
                   >
                     Download Resume

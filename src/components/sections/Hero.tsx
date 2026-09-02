@@ -27,20 +27,19 @@ export function Hero() {
     mouseY.set(clientY - top);
   }
 
-  // Network node positions (percentages)
   const P = {
-    internet: { x: 85, y: 25 },
-    cloudflare: { x: 88, y: 45 },
-    docker: { x: 80, y: 65 },
-    services: { x: 65, y: 85 }, 
-    ai: { x: 35, y: 85 },       
+    internet: { x: 85, y: 20 },
+    cloudflare: { x: 88, y: 40 },
+    docker: { x: 82, y: 60 },
+    services: { x: 85, y: 82 }, 
+    ai: { x: 15, y: 82 },       
     
     // Abstract left side points
-    l1: { x: 10, y: 25 },
-    l2: { x: 18, y: 65 },
-    l3: { x: 28, y: 55 },
-    l4: { x: 35, y: 75 },
-    l5: { x: 8, y: 85 },
+    l1: { x: 10, y: 20 },
+    l2: { x: 18, y: 60 },
+    l3: { x: 28, y: 50 },
+    l4: { x: 22, y: 70 },
+    l5: { x: 8, y: 80 },
   };
 
   const lines = [
@@ -223,7 +222,7 @@ export function Hero() {
               Explore Portfolio
             </a>
             <a 
-              href="/RESUME_FENDI_ANDRIYANTO.pdf"
+              href="/FENDI_ANDRIYANTO_RESUME.pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="px-8 py-3.5 rounded-full border border-cyan-500/50 bg-cyan-500/10 text-cyan-50 font-medium hover:bg-cyan-500/20 hover:border-cyan-400 transition-all shadow-[0_0_15px_rgba(34,211,238,0.1)]"

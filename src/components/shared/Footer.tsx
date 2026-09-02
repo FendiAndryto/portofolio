@@ -9,7 +9,7 @@ export function Footer() {
           <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             Source Code
           </a>
-          <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+          <a href="/FENDI_ANDRIYANTO_RESUME.pdf" target="_blank" rel="noopener noreferrer" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
             Resume
           </a>
         </div>
