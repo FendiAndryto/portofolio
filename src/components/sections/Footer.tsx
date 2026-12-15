@@ -5,11 +5,17 @@ import { PROFILE } from "@/data/portfolio";
 
 export function Footer() {
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const lenis = (window as unknown as { __lenis?: { scrollTo: (target: number) => void } })
+      .__lenis;
+    if (lenis) {
+      lenis.scrollTo(0);
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   };
 
   return (
-    <footer className="relative z-10 border-t border-white/10 bg-[#05070a]/90 py-8 backdrop-blur-xl sm:py-10">
+    <footer className="relative z-10 border-t border-white/10 bg-[#05070a]/95 py-8 sm:py-10">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 px-6 sm:flex-row">
         <div className="flex items-center gap-3">
           <span className="h-2 w-2 rounded-full bg-[#d4af37] shadow-[0_0_8px_#d4af37]" />

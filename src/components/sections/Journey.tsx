@@ -27,7 +27,7 @@ export function Journey() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.2 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                className="relative grid gap-4 rounded-2xl border border-white/10 bg-[#090e18]/80 p-5 backdrop-blur-md transition-colors hover:border-[#d4af37]/40 sm:gap-6 sm:p-6 md:grid-cols-[200px_1fr] md:p-8"
+                className="relative grid gap-4 rounded-2xl border border-white/10 bg-[#090e18]/92 p-5 transition-colors hover:border-[#d4af37]/40 sm:gap-6 sm:p-6 md:grid-cols-[200px_1fr] md:p-8"
               >
                 {/* Left Column: Period & Category */}
                 <div className="flex flex-wrap items-center gap-3 md:flex-col md:items-start">

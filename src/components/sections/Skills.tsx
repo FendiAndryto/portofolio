@@ -20,7 +20,7 @@ export function Skills() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.2 }}
               transition={{ delay: i * 0.06, duration: 0.45 }}
-              className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#090e18]/80 p-5 backdrop-blur-md transition-colors hover:border-[#d4af37]/40 sm:p-6"
+              className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#090e18]/92 p-5 transition-colors hover:border-[#d4af37]/40 sm:p-6"
             >
               <div>
                 <div className="border-b border-white/10 pb-3.5">

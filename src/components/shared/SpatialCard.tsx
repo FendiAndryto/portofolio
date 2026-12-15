@@ -35,14 +35,14 @@ export function SpatialCard({
           className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#d4af37]/50 to-transparent"
         />
 
-        {/* Ambient corner glow */}
+        {/* Ambient corner glow (pure radial-gradient: zero GPU blur filter cost) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#d4af37]/10 blur-3xl"
+          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.14)_0%,transparent_70%)]"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -bottom-20 -left-20 h-64 w-64 rounded-full bg-[#f59e0b]/5 blur-3xl"
+          className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.08)_0%,transparent_70%)]"
         />
 
         {/* Header */}

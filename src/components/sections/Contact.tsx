@@ -23,7 +23,7 @@ export function Contact() {
       >
         <div className="grid gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
           {/* Left Column: Direct Email CTA */}
-          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#090e18]/80 p-5 backdrop-blur-md sm:p-8 lg:col-span-7">
+          <div className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#090e18]/92 p-5 sm:p-8 lg:col-span-7">
             <div>
               <h3 className="font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
                 Have a project or role in mind?
@@ -53,7 +53,7 @@ export function Contact() {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-mono text-xs text-slate-200 backdrop-blur-md transition-all hover:border-[#d4af37]/40 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-5 sm:text-sm"
+                className="flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 font-mono text-xs text-slate-200 transition-colors hover:border-[#d4af37]/40 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-5 sm:text-sm"
               >
                 <span>{copied ? "✓ Email Copied" : "Copy Email"}</span>
               </button>
@@ -69,7 +69,7 @@ export function Contact() {
                 target="_blank"
                 rel="noopener noreferrer"
                 whileHover={{ x: 4 }}
-                className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#090e18]/80 p-4 backdrop-blur-md transition-colors hover:border-[#d4af37]/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:p-5"
+                className="group flex min-w-0 items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#090e18]/92 p-4 transition-colors hover:border-[#d4af37]/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:p-5"
               >
                 <div className="min-w-0">
                   <h4 className="font-display text-base font-bold text-white transition-colors group-hover:text-[#fef08a] sm:text-lg">

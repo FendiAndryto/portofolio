@@ -18,7 +18,7 @@ export function About() {
               key={item.title}
               whileHover={{ y: -4 }}
               transition={{ type: "spring", stiffness: 320, damping: 24 }}
-              className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-[#090e18]/80 p-5 backdrop-blur-md transition-colors hover:border-[#d4af37]/45 sm:p-6"
+              className="group relative flex flex-col justify-between rounded-2xl border border-white/10 bg-[#090e18]/92 p-5 transition-colors hover:border-[#d4af37]/45 sm:p-6"
             >
               <div>
                 <div className="flex items-center justify-between border-b border-white/10 pb-3.5">

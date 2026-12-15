@@ -18,30 +18,30 @@ const container: Variants = {
   visible: {
     opacity: 1,
     transition: {
-      delayChildren: stagger(0.1, { startDelay: 0.08 }),
+      delayChildren: stagger(0.08, { startDelay: 0.04 }),
     },
   },
 };
 
 const item: Variants = {
-  hidden: { opacity: 0, y: 20, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 18 },
   visible: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
-    transition: { type: "spring", bounce: 0.25, duration: 0.7 },
+    transition: { duration: 0.55, ease: [0.22, 1, 0.36, 1] },
   },
 };
 
 export function Hero() {
   const cardRef = useRef<HTMLDivElement>(null);
+  const cardRectRef = useRef<DOMRect | null>(null);
   const prefersReducedMotion = useReducedMotion();
 
   // Mouse tilt tracking with spring physics
   const rawMouseX = useMotionValue(0.5);
   const rawMouseY = useMotionValue(0.5);
 
-  const springConfig = { stiffness: 220, damping: 24, mass: 0.8 };
+  const springConfig = { stiffness: 240, damping: 26, mass: 0.7 };
   const smoothMouseX = useSpring(rawMouseX, springConfig);
   const smoothMouseY = useSpring(rawMouseY, springConfig);
 
@@ -52,9 +52,15 @@ export function Hero() {
   const sheenY = useTransform(smoothMouseY, [0, 1], ["0%", "100%"]);
   const sheenBackground = useMotionTemplate`radial-gradient(circle 300px at ${sheenX} ${sheenY}, rgba(212, 175, 55, 0.16) 0%, transparent 78%)`;
 
+  const handleMouseEnter = () => {
+    if (prefersReducedMotion || !cardRef.current) return;
+    cardRectRef.current = cardRef.current.getBoundingClientRect();
+  };
+
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (prefersReducedMotion || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    const rect = cardRectRef.current ?? cardRef.current.getBoundingClientRect();
+    cardRectRef.current = rect;
     const x = (e.clientX - rect.left) / rect.width;
     const y = (e.clientY - rect.top) / rect.height;
     rawMouseX.set(Math.max(0, Math.min(1, x)));
@@ -62,6 +68,7 @@ export function Hero() {
   };
 
   const handleMouseLeave = () => {
+    cardRectRef.current = null;
     rawMouseX.set(0.5);
     rawMouseY.set(0.5);
   };
@@ -71,10 +78,10 @@ export function Hero() {
       id="top"
       className="relative min-h-screen overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-20"
     >
-      {/* Ambient background lighting */}
+      {/* Ambient background lighting (pure radial-gradient: zero GPU blur filter cost) */}
       <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
-        <div className="absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-[#d4af37]/8 blur-[120px] sm:h-96 sm:w-96" />
-        <div className="absolute right-1/4 bottom-1/3 h-72 w-72 rounded-full bg-[#f59e0b]/5 blur-[140px] sm:h-96 sm:w-96" />
+        <div className="absolute top-[12%] left-[12%] h-[34rem] w-[34rem] rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.11)_0%,transparent_68%)]" />
+        <div className="absolute right-[10%] bottom-[16%] h-[36rem] w-[36rem] rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.07)_0%,transparent_68%)]" />
       </div>
 
       <div className="relative z-10 mx-auto grid min-h-[calc(100vh-10rem)] max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-14">
@@ -88,7 +95,7 @@ export function Hero() {
           {/* Current Role Badge */}
           <motion.div
             variants={item}
-            className="mb-6 inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-[#d4af37]/30 bg-[#0d1424]/80 px-3.5 py-1.5 backdrop-blur-md"
+            className="mb-6 inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-[#d4af37]/30 bg-[#0d1424]/92 px-3.5 py-1.5"
           >
             <span className="relative flex h-2 w-2 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -147,9 +154,10 @@ export function Hero() {
               data-magnetic="true"
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#d4af37] p-[1px] font-semibold shadow-[0_0_25px_rgba(212,175,55,0.28)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
+              transition={{ type: "spring", stiffness: 360, damping: 24 }}
+              className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#d4af37] p-[1px] font-semibold shadow-[0_0_25px_rgba(212,175,55,0.28)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
             >
-              <span className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-[#080d16] px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-transparent hover:text-black sm:px-7">
+              <span className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-[#080d16] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-transparent hover:text-black sm:px-7">
                 View Projects
                 <span aria-hidden="true">↓</span>
               </span>
@@ -159,7 +167,8 @@ export function Hero() {
               data-magnetic="true"
               whileHover={{ scale: 1.03, y: -2 }}
               whileTap={{ scale: 0.97 }}
-              className="flex min-h-[46px] items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-[#d4af37]/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-7"
+              transition={{ type: "spring", stiffness: 360, damping: 24 }}
+              className="flex min-h-[46px] items-center justify-center rounded-xl border border-white/15 bg-white/[0.06] px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#d4af37]/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-7"
             >
               Get in Touch
             </motion.a>
@@ -173,11 +182,12 @@ export function Hero() {
         >
           <motion.div
             ref={cardRef}
+            onMouseEnter={handleMouseEnter}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", bounce: 0.2, duration: 0.9, delay: 0.25 }}
+            transition={{ duration: 0.65, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
             style={
               prefersReducedMotion
                 ? undefined
@@ -187,7 +197,7 @@ export function Hero() {
                     transformStyle: "preserve-3d",
                   }
             }
-            className="luxury-card group relative w-full max-w-lg min-w-0 cursor-default select-none overflow-hidden rounded-2xl p-0 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+            className="luxury-card group relative w-full max-w-lg min-w-0 cursor-default select-none overflow-hidden rounded-2xl p-0 shadow-[0_30px_90px_rgba(0,0,0,0.85)] will-change-transform"
           >
             {/* Dynamic Reactive Sheen Glare */}
             <motion.div
@@ -197,7 +207,7 @@ export function Hero() {
             />
 
             {/* Card Header */}
-            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-4 py-3 backdrop-blur-md sm:px-5 sm:py-3.5">
+            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.04] px-4 py-3 sm:px-5 sm:py-3.5">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 rounded-full bg-red-500/70" />
                 <span className="h-3 w-3 rounded-full bg-amber-500/70" />
@@ -216,13 +226,12 @@ export function Hero() {
               {PROFILE.codePreview.map((line, i) => (
                 <motion.div
                   key={line.n}
-                  initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: 8 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{
-                    delay: 0.35 + i * 0.05,
-                    type: "spring",
-                    stiffness: 200,
-                    damping: 24,
+                    delay: 0.22 + i * 0.035,
+                    duration: 0.35,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                   className="flex min-w-0 gap-2 whitespace-nowrap sm:gap-4"
                 >

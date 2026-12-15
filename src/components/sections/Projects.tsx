@@ -211,7 +211,7 @@ function ProjectShowcaseCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
       transition={{ duration: 0.55, delay: Math.min(index * 0.08, 0.24) }}
-      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b14]/90 p-4 backdrop-blur-xl transition-colors duration-300 hover:border-[#d4af37]/45 sm:rounded-3xl sm:p-6 md:p-8"
+      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b14]/95 p-4 transition-colors duration-300 hover:border-[#d4af37]/45 sm:rounded-3xl sm:p-6 md:p-8"
     >
       {/* Card Top Metadata */}
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 sm:pb-5">
@@ -299,14 +299,14 @@ function ProjectShowcaseCard({
         <div className="flex w-full min-w-0 flex-col gap-3.5 lg:col-span-7">
           {/* Padded Showcase Stage */}
           <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#121a2d]/90 via-[#0a0f1c] to-[#060910] p-3 sm:p-5">
-            {/* Subtle Gold Ambient Glow Behind Mockup */}
+            {/* Subtle Gold Ambient Glow Behind Mockup (pure radial-gradient) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-12 right-1/4 h-40 w-40 rounded-full bg-[#d4af37]/12 blur-3xl"
+              className="pointer-events-none absolute -top-16 right-1/4 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(212,175,55,0.16)_0%,transparent_70%)]"
             />
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-10 left-1/4 h-36 w-36 rounded-full bg-sky-400/8 blur-3xl"
+              className="pointer-events-none absolute -bottom-14 left-1/4 h-48 w-48 rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.1)_0%,transparent_70%)]"
             />
 
             {/* Browser / Desktop App Window Frame */}
@@ -376,7 +376,7 @@ function ProjectShowcaseCard({
                 {/* Subtle hover zoom cue */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute right-3 bottom-3 rounded-lg border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] text-slate-200 opacity-0 backdrop-blur-md transition-opacity group-hover/img:opacity-100"
+                  className="pointer-events-none absolute right-3 bottom-3 rounded-lg border border-white/15 bg-black/85 px-2.5 py-1 font-mono text-[10px] text-slate-200 opacity-0 transition-opacity group-hover/img:opacity-100"
                 >
                   Click to expand ⤢
                 </span>
@@ -399,7 +399,7 @@ function ProjectShowcaseCard({
                     role="tab"
                     aria-selected={activeImageIdx === idx}
                     onClick={() => setActiveImageIdx(idx)}
-                    className={`flex min-h-[38px] items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[11px] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-3.5 sm:text-xs ${
+                    className={`flex min-h-[38px] items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-3.5 sm:text-xs ${
                       activeImageIdx === idx
                         ? "border-[#d4af37] bg-[#d4af37]/15 text-[#fef08a]"
                         : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white"

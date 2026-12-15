@@ -14,15 +14,13 @@ const sectionVariants: Variants = {
 };
 
 const childVariants: Variants = {
-  hidden: { opacity: 0, y: 28, filter: "blur(6px)" },
+  hidden: { opacity: 0, y: 24 },
   visible: {
     opacity: 1,
     y: 0,
-    filter: "blur(0px)",
     transition: {
-      type: "spring",
-      bounce: 0.25,
-      duration: 0.7,
+      duration: 0.55,
+      ease: [0.22, 1, 0.36, 1],
     },
   },
 };

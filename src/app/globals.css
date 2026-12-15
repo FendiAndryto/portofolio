@@ -92,14 +92,26 @@ body {
 .luxury-card {
   background: radial-gradient(
     120% 120% at 50% 0%,
-    rgba(25, 33, 50, 0.5) 0%,
-    rgba(10, 14, 23, 0.75) 100%
+    rgba(22, 30, 46, 0.72) 0%,
+    rgba(9, 13, 22, 0.88) 100%
   );
   border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+@media (max-width: 767px) {
+  .luxury-card {
+    background: radial-gradient(
+      120% 120% at 50% 0%,
+      rgba(19, 26, 40, 0.92) 0%,
+      rgba(8, 12, 20, 0.96) 100%
+    );
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 .luxury-card:hover {

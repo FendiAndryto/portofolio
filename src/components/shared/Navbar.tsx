@@ -26,10 +26,10 @@ export function Navbar() {
     <motion.header
       variants={{ visible: { y: 0 }, hidden: { y: "-110%" } }}
       animate={hidden ? "hidden" : "visible"}
-      transition={{ type: "spring", stiffness: 260, damping: 32 }}
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-300 ${
+      transition={{ type: "spring", stiffness: 280, damping: 32 }}
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300 will-change-transform ${
         scrolled || mobileOpen
-          ? "border-b border-white/10 bg-[#05070a]/90 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
+          ? "border-b border-white/10 bg-[#05070a]/92 backdrop-blur-md shadow-[0_10px_30px_rgba(0,0,0,0.8)]"
           : "bg-transparent"
       }`}
     >
@@ -84,7 +84,7 @@ export function Navbar() {
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 text-slate-200 transition-all hover:border-[#d4af37]/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] md:hidden"
+          className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 text-slate-200 transition-colors hover:border-[#d4af37]/40 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] md:hidden"
         >
           <motion.span
             animate={mobileOpen ? { rotate: 45, y: 7 } : { rotate: 0, y: 0 }}
@@ -112,7 +112,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden border-b border-white/10 bg-[#070b14]/95 px-6 pt-2 pb-6 backdrop-blur-2xl md:hidden"
+            className="overflow-hidden border-b border-white/10 bg-[#070b14]/96 px-6 pt-2 pb-6 backdrop-blur-md md:hidden"
           >
             <div className="flex flex-col gap-1.5 pt-2">
               {NAV_LINKS.map((link, idx) => (
@@ -123,7 +123,7 @@ export function Navbar() {
                   initial={{ opacity: 0, x: -12 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.03 }}
-                  className="flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-slate-200 transition-all hover:bg-white/5 hover:text-[#d4af37]"
+                  className="flex min-h-[44px] items-center justify-between rounded-xl px-4 py-2.5 font-mono text-xs uppercase tracking-[0.16em] text-slate-200 transition-colors hover:bg-white/5 hover:text-[#d4af37]"
                 >
                   <span>{link.name}</span>
                   <span className="text-[10px] text-slate-500">0{idx + 1}</span>
