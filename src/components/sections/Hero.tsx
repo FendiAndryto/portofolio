@@ -1,243 +1,278 @@
 "use client";
 
-import { motion, useMotionTemplate, useMotionValue, useSpring } from "framer-motion";
-import { useEffect, useState, MouseEvent } from "react";
-import { Cloud, Box, Server, Brain } from "lucide-react";
+import { useRef } from "react";
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+  stagger,
+  type Variants,
+} from "motion/react";
+import { PROFILE } from "@/data/portfolio";
+
+const container: Variants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      delayChildren: stagger(0.1, { startDelay: 0.08 }),
+    },
+  },
+};
+
+const item: Variants = {
+  hidden: { opacity: 0, y: 20, filter: "blur(6px)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    filter: "blur(0px)",
+    transition: { type: "spring", bounce: 0.25, duration: 0.7 },
+  },
+};
 
 export function Hero() {
-  const [mounted, setMounted] = useState(false);
-  const mouseX = useSpring(0, { stiffness: 50, damping: 20 });
-  const mouseY = useSpring(0, { stiffness: 50, damping: 20 });
+  const cardRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
 
-  const spotlightBackground = useMotionTemplate`
-    radial-gradient(
-      600px circle at ${mouseX}px ${mouseY}px,
-      rgba(34, 211, 238, 0.05),
-      transparent 80%
-    )
-  `;
+  // Mouse tilt tracking with spring physics
+  const rawMouseX = useMotionValue(0.5);
+  const rawMouseY = useMotionValue(0.5);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const springConfig = { stiffness: 220, damping: 24, mass: 0.8 };
+  const smoothMouseX = useSpring(rawMouseX, springConfig);
+  const smoothMouseY = useSpring(rawMouseY, springConfig);
 
-  function handleMouseMove({ currentTarget, clientX, clientY }: MouseEvent) {
-    const { left, top } = currentTarget.getBoundingClientRect();
-    mouseX.set(clientX - left);
-    mouseY.set(clientY - top);
-  }
+  const rotateX = useTransform(smoothMouseY, [0, 1], [7, -7]);
+  const rotateY = useTransform(smoothMouseX, [0, 1], [-7, 7]);
 
-  const P = {
-    internet: { x: 85, y: 20 },
-    cloudflare: { x: 88, y: 40 },
-    docker: { x: 82, y: 60 },
-    services: { x: 85, y: 82 }, 
-    ai: { x: 15, y: 82 },       
-    
-    // Abstract left side points
-    l1: { x: 10, y: 20 },
-    l2: { x: 18, y: 60 },
-    l3: { x: 28, y: 50 },
-    l4: { x: 22, y: 70 },
-    l5: { x: 8, y: 80 },
+  const sheenX = useTransform(smoothMouseX, [0, 1], ["0%", "100%"]);
+  const sheenY = useTransform(smoothMouseY, [0, 1], ["0%", "100%"]);
+  const sheenBackground = useMotionTemplate`radial-gradient(circle 300px at ${sheenX} ${sheenY}, rgba(212, 175, 55, 0.16) 0%, transparent 78%)`;
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+    rawMouseX.set(Math.max(0, Math.min(1, x)));
+    rawMouseY.set(Math.max(0, Math.min(1, y)));
   };
 
-  const lines = [
-    // Main infrastructure path
-    { id: 1, start: P.internet, end: P.cloudflare, delay: 0 },
-    { id: 2, start: P.cloudflare, end: P.docker, delay: 1 },
-    { id: 3, start: P.docker, end: P.services, delay: 2 },
-    { id: 4, start: P.docker, end: P.ai, delay: 2.5 },
-    { id: 5, start: P.services, end: P.ai, delay: 3 },
-    
-    // Abstract lines
-    { id: 6, start: P.l1, end: P.l3, delay: 0.5 },
-    { id: 7, start: P.l3, end: P.l2, delay: 1.5 },
-    { id: 8, start: P.l2, end: P.l5, delay: 2.5 },
-    { id: 9, start: P.l3, end: P.l4, delay: 1 }, 
-    { id: 10, start: P.l4, end: P.ai, delay: 2 }, 
-  ];
-
-  const mainNodes = [
-    { id: 'internet', label: 'Internet', pos: P.internet, icon: Cloud },
-    { id: 'cloudflare', label: 'Cloudflare', pos: P.cloudflare, icon: Cloud },
-    { id: 'docker', label: 'Docker Host', pos: P.docker, icon: Box },
-    { id: 'services', label: 'Services', pos: P.services, icon: Server },
-    { id: 'ai', label: 'AI Systems', pos: P.ai, icon: Brain },
-  ];
-
-  const leftDots = [P.l1, P.l2, P.l3, P.l4, P.l5];
+  const handleMouseLeave = () => {
+    rawMouseX.set(0.5);
+    rawMouseY.set(0.5);
+  };
 
   return (
-    <section 
-      id="hero" 
-      className="relative min-h-screen flex flex-col justify-center overflow-hidden bg-[#050814]"
-      onMouseMove={handleMouseMove}
+    <section
+      id="top"
+      className="relative min-h-screen overflow-hidden pt-24 pb-12 sm:pt-28 sm:pb-16 md:pt-32 md:pb-20"
     >
-      {/* LAYER 1: Animated Grid */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-        <motion.div 
-          className="absolute w-full h-[calc(100%+64px)] -top-16 opacity-10"
-          style={{
-            backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.1) 1px, transparent 1px)`,
-            backgroundSize: '4rem 4rem',
-            WebkitMaskImage: 'radial-gradient(ellipse 80% 50% at 50% 0%, #000 70%, transparent 100%)',
-            maskImage: 'radial-gradient(ellipse 80% 50% at 50% 0%, #000 70%, transparent 100%)',
-          }}
-          animate={{
-            y: [0, 64],
-          }}
-          transition={{
-            repeat: Infinity,
-            duration: 4,
-            ease: "linear",
-          }}
-        />
+      {/* Ambient background lighting */}
+      <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden" aria-hidden="true">
+        <div className="absolute top-1/4 left-1/4 h-72 w-72 rounded-full bg-[#d4af37]/8 blur-[120px] sm:h-96 sm:w-96" />
+        <div className="absolute right-1/4 bottom-1/3 h-72 w-72 rounded-full bg-[#f59e0b]/5 blur-[140px] sm:h-96 sm:w-96" />
       </div>
 
-      {/* LAYER 2: Blurred Gradient Orbs */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+      <div className="relative z-10 mx-auto grid min-h-[calc(100vh-10rem)] max-w-6xl items-center gap-10 px-4 sm:px-6 md:grid-cols-2 md:gap-14">
+        {/* Left Column */}
         <motion.div
-          animate={{ x: [0, 30, 0], y: [0, -20, 0] }}
-          transition={{ repeat: Infinity, duration: 15, ease: "easeInOut" }}
-          className="absolute top-[10%] left-[5%] w-96 h-96 bg-blue-600/20 rounded-full blur-[128px] mix-blend-screen"
-        />
-        <motion.div
-          animate={{ x: [0, -30, 0], y: [0, 20, 0] }}
-          transition={{ repeat: Infinity, duration: 20, ease: "easeInOut" }}
-          className="absolute bottom-[5%] right-[5%] w-[35rem] h-[35rem] bg-cyan-500/10 rounded-full blur-[128px] mix-blend-screen"
-        />
-      </div>
-
-      {/* LAYER 3: Mouse-follow Spotlight */}
-      {mounted && (
-        <motion.div
-          className="absolute inset-0 z-10 pointer-events-none"
-          style={{ background: spotlightBackground }}
-        />
-      )}
-
-      {/* LAYER 4: Infrastructure Network (Lines & Packets) */}
-      <div className="absolute inset-0 z-10 pointer-events-none hidden md:block" aria-hidden="true">
-        <svg className="w-full h-full">
-          {lines.map((line) => (
-            <g key={line.id}>
-              {/* Static faint line */}
-              <line 
-                x1={`${line.start.x}%`} y1={`${line.start.y}%`} 
-                x2={`${line.end.x}%`} y2={`${line.end.y}%`} 
-                stroke="rgba(255,255,255,0.05)" strokeWidth="1" 
-              />
-              {/* Animated Packet Glow */}
-              <motion.circle
-                cx={`${line.start.x}%`} cy={`${line.start.y}%`}
-                r="6" fill="rgba(34,211,238,0.4)" filter="blur(4px)"
-                animate={{
-                  cx: [`${line.start.x}%`, `${line.end.x}%`],
-                  cy: [`${line.start.y}%`, `${line.end.y}%`]
-                }}
-                transition={{ duration: 3, repeat: Infinity, delay: line.delay, ease: "linear" }}
-              />
-              {/* Animated Packet Core */}
-              <motion.circle
-                cx={`${line.start.x}%`} cy={`${line.start.y}%`}
-                r="2" fill="#22d3ee"
-                animate={{
-                  cx: [`${line.start.x}%`, `${line.end.x}%`],
-                  cy: [`${line.start.y}%`, `${line.end.y}%`]
-                }}
-                transition={{ duration: 3, repeat: Infinity, delay: line.delay, ease: "linear" }}
-              />
-            </g>
-          ))}
-          {/* Render small dots for the left side abstract nodes */}
-          {leftDots.map((dot, i) => (
-            <circle key={`dot-${i}`} cx={`${dot.x}%`} cy={`${dot.y}%`} r="3" fill="rgba(34,211,238,0.3)" />
-          ))}
-        </svg>
-      </div>
-
-      {/* LAYER 4: Infrastructure Network (Hexagon HTML Nodes) */}
-      <div className="absolute inset-0 z-10 pointer-events-none hidden md:block">
-        {mainNodes.map(node => (
-          <div 
-            key={node.id} 
-            className="absolute flex flex-col items-center" 
-            style={{ top: `${node.pos.y}%`, left: `${node.pos.x}%`, transform: 'translate(-50%, -50%)' }}
-          >
-            <div className="w-16 h-16 relative flex items-center justify-center">
-              <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full text-cyan-500/30 drop-shadow-[0_0_10px_rgba(34,211,238,0.2)]" stroke="currentColor" strokeWidth="2" fill="rgba(15, 23, 42, 0.8)">
-                <polygon points="50,2 95,25 95,75 50,98 5,75 5,25" />
-              </svg>
-              <node.icon className="w-6 h-6 text-cyan-400 relative z-10" />
-            </div>
-            <span className="mt-3 text-xs font-medium text-slate-300 tracking-wider whitespace-nowrap">{node.label}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* CONTENT */}
-      <div className="relative z-30 container mx-auto px-6 pt-32 pb-20 text-center flex flex-col items-center justify-center min-h-[80vh]">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
-          className="max-w-4xl flex flex-col items-center"
+          variants={container}
+          initial={prefersReducedMotion ? false : "hidden"}
+          animate="visible"
+          className="flex w-full min-w-0 flex-col"
         >
-          {/* NAME */}
-          <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-white mb-4">
-            Fendi Andriyanto
-          </h1>
-          
-          {/* ROLES */}
-          <p className="text-sm md:text-base text-slate-300 mb-6 flex flex-wrap justify-center items-center gap-2 md:gap-4 font-light">
-            <span>Full Stack Developer</span>
-            <span className="text-cyan-500 text-sm">•</span>
-            <span>Infrastructure Builder</span>
-            <span className="text-cyan-500 text-sm">•</span>
-            <span>Computer Vision Enthusiast</span>
-          </p>
-          
-          <div className="w-24 h-px bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent mb-8" />
-
-          {/* HEADLINE */}
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-white mb-6 text-center leading-tight">
-            Engineering from <br className="hidden md:block"/>
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-500 drop-shadow-sm">
-              Infrastructure to AI.
+          {/* Current Role Badge */}
+          <motion.div
+            variants={item}
+            className="mb-6 inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-[#d4af37]/30 bg-[#0d1424]/80 px-3.5 py-1.5 backdrop-blur-md"
+          >
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
             </span>
-          </h2>
-          
-          {/* DESCRIPTION */}
-          <p className="text-base md:text-lg text-slate-400 mb-8 max-w-2xl mx-auto leading-relaxed text-center font-light">
-            I build, secure, and scale products. Combining full-stack development with hands-on DevOps and AI-assisted workflows.
-          </p>
-          
-          {/* BUTTONS */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-2 pointer-events-auto">
-            <a 
+            <span className="truncate font-mono text-[10px] font-medium tracking-[0.08em] text-slate-200 sm:text-xs">
+              {PROFILE.status}
+            </span>
+          </motion.div>
+
+          {/* Heading */}
+          <motion.h1
+            variants={item}
+            className="font-display text-4xl font-extrabold leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.35rem] xl:text-6xl"
+          >
+            <span className="text-white">{PROFILE.firstName}</span>
+            <br />
+            <span className="gold-gradient-text">{PROFILE.lastName}</span>
+          </motion.h1>
+
+          <motion.p
+            variants={item}
+            className="mt-5 max-w-lg text-base leading-relaxed text-slate-300 sm:text-lg md:text-xl"
+          >
+            {PROFILE.heroSummary}
+          </motion.p>
+
+          {/* Grounded Facts Bar */}
+          <motion.div
+            variants={item}
+            className="mt-8 grid grid-cols-3 gap-3 border-y border-white/10 py-4 sm:gap-4 sm:py-5"
+          >
+            {PROFILE.quickFacts.map((fact, idx) => (
+              <div key={fact.label}>
+                <p
+                  className={`font-display text-lg font-bold sm:text-2xl ${
+                    idx === 1 ? "text-[#fef08a]" : "text-white"
+                  }`}
+                >
+                  {fact.value}
+                </p>
+                <p className="mt-0.5 font-mono text-[10px] uppercase tracking-wider text-slate-400 sm:text-xs">
+                  {fact.label}
+                </p>
+              </div>
+            ))}
+          </motion.div>
+
+          {/* CTAs */}
+          <motion.div
+            variants={item}
+            className="mt-8 flex flex-col items-stretch gap-3.5 sm:flex-row sm:items-center sm:gap-4"
+          >
+            <motion.a
               href="#projects"
-              className="px-8 py-3.5 rounded-full bg-white text-black font-semibold hover:scale-105 transition-transform duration-300 shadow-[0_0_40px_rgba(34,211,238,0.4)]"
+              data-magnetic="true"
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-[#d4af37] via-[#f59e0b] to-[#d4af37] p-[1px] font-semibold shadow-[0_0_25px_rgba(212,175,55,0.28)] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
             >
-              Explore Portfolio
-            </a>
-            <a 
-              href="/FENDI_ANDRIYANTO_RESUME.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="px-8 py-3.5 rounded-full border border-cyan-500/50 bg-cyan-500/10 text-cyan-50 font-medium hover:bg-cyan-500/20 hover:border-cyan-400 transition-all shadow-[0_0_15px_rgba(34,211,238,0.1)]"
+              <span className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-[11px] bg-[#080d16] px-6 py-3 text-sm font-semibold text-white transition-all hover:bg-transparent hover:text-black sm:px-7">
+                View Projects
+                <span aria-hidden="true">↓</span>
+              </span>
+            </motion.a>
+            <motion.a
+              href="#contact"
+              data-magnetic="true"
+              whileHover={{ scale: 1.03, y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              className="flex min-h-[46px] items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition-all hover:border-[#d4af37]/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-7"
             >
-              View Resume
-            </a>
-            <a 
-              href="mailto:fendiandryto@gmail.com"
-              className="px-8 py-3.5 rounded-full border border-slate-700 bg-transparent text-white font-medium hover:bg-white/5 transition-colors"
-            >
-              Get in touch
-            </a>
-          </div>
+              Get in Touch
+            </motion.a>
+          </motion.div>
         </motion.div>
+
+        {/* Right Column: Interactive Profile Code Card */}
+        <div
+          className="relative flex w-full min-w-0 items-center justify-center"
+          style={{ perspective: 1200 }}
+        >
+          <motion.div
+            ref={cardRef}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 32 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ type: "spring", bounce: 0.2, duration: 0.9, delay: 0.25 }}
+            style={
+              prefersReducedMotion
+                ? undefined
+                : {
+                    rotateX,
+                    rotateY,
+                    transformStyle: "preserve-3d",
+                  }
+            }
+            className="luxury-card group relative w-full max-w-lg min-w-0 cursor-default select-none overflow-hidden rounded-2xl p-0 shadow-[0_30px_90px_rgba(0,0,0,0.85)]"
+          >
+            {/* Dynamic Reactive Sheen Glare */}
+            <motion.div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-30 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+              style={{ background: sheenBackground }}
+            />
+
+            {/* Card Header */}
+            <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-4 py-3 backdrop-blur-md sm:px-5 sm:py-3.5">
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full bg-red-500/70" />
+                <span className="h-3 w-3 rounded-full bg-amber-500/70" />
+                <span className="h-3 w-3 rounded-full bg-emerald-500/70" />
+                <span className="ml-2 font-mono text-xs font-medium text-slate-400 sm:ml-3">
+                  profile.ts
+                </span>
+              </div>
+              <span className="rounded border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-300">
+                TypeScript
+              </span>
+            </div>
+
+            {/* Code Content */}
+            <div className="max-w-full space-y-1.5 overflow-x-auto p-4 font-mono text-[11px] leading-6 sm:p-6 sm:text-[13px] sm:leading-7">
+              {PROFILE.codePreview.map((line, i) => (
+                <motion.div
+                  key={line.n}
+                  initial={prefersReducedMotion ? false : { opacity: 0, x: 10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    delay: 0.35 + i * 0.05,
+                    type: "spring",
+                    stiffness: 200,
+                    damping: 24,
+                  }}
+                  className="flex min-w-0 gap-2 whitespace-nowrap sm:gap-4"
+                >
+                  <span className="w-4 shrink-0 select-none text-slate-500 sm:w-5">
+                    {line.n}
+                  </span>
+                  <span
+                    className={
+                      !line.text
+                        ? "text-slate-600"
+                        : line.text.includes('"')
+                          ? "text-[#fef08a]"
+                          : line.text.includes("const") ||
+                              line.text.includes("export") ||
+                              line.text.includes("default")
+                            ? "text-[#d4af37]"
+                            : "text-slate-200"
+                    }
+                  >
+                    {line.text || "\u00A0"}
+                  </span>
+                </motion.div>
+              ))}
+              <div className="flex items-center gap-2 pt-2 text-[11px] text-slate-400 sm:text-xs">
+                <span className="inline-block h-3.5 w-1.5 animate-pulse bg-[#d4af37] sm:h-4" />
+                <span>{`// ${PROFILE.location}`}</span>
+              </div>
+            </div>
+          </motion.div>
+        </div>
       </div>
+
+      {/* Subtle Scroll Cue */}
+      <motion.div
+        initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.9, duration: 0.6 }}
+        className="relative z-10 mx-auto mt-6 flex flex-col items-center justify-center gap-2"
+      >
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-400">
+          Scroll
+        </span>
+        <motion.div
+          animate={prefersReducedMotion ? undefined : { y: [0, 7, 0] }}
+          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+          className="flex h-8 w-5 justify-center rounded-full border border-[#d4af37]/40 p-1"
+        >
+          <div className="h-2 w-1 rounded-full bg-[#d4af37]" />
+        </motion.div>
+      </motion.div>
     </section>
   );
 }

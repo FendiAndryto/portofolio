@@ -1,36 +1,129 @@
 @import "tailwindcss";
 
 :root {
-  --background: #0B101E; /* Deep blue-gray */
-  --foreground: #F8FAFC; /* Slate 50 */
-  --accent: #0ea5e9; /* Sky blue */
-  --accent-cyan: #22d3ee; /* Cyan */
-  --muted: #1e293b; /* Slate 800 */
-  --muted-foreground: #94a3b8; /* Slate 400 */
-  --card: #0F172A; /* Slate 900 */
-  --border: #1e293b; /* Slate 800 (kept for fallback, but we will use border-white/5 for subtle glassy lines) */
+  --background: #05070a;
+  --foreground: #f3f6fc;
+  --muted: #8e9bb0;
+  --accent: #d4af37;
+  --accent-soft: rgba(212, 175, 55, 0.12);
+  --accent-glow: #f59e0b;
+  --surface: #0a0e17;
+  --surface-card: rgba(12, 17, 28, 0.72);
+  --surface-elevated: #111827;
+  --ink: #f3f6fc;
+  --line: rgba(255, 255, 255, 0.08);
+  --line-gold: rgba(212, 175, 55, 0.35);
+  --titanium: #232c3d;
+  --gold: #d4af37;
+  --gold-light: #fef08a;
+  --gold-dark: #996515;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-accent: var(--accent);
-  --color-accent-cyan: var(--accent-cyan);
   --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-card: var(--card);
-  --color-border: var(--border);
-  --font-sans: var(--font-geist-sans), var(--font-inter), sans-serif;
-  --font-mono: var(--font-geist-mono), monospace;
-  
-  /* Custom subtle SaaS shadows */
-  --shadow-subtle: 0 4px 24px -1px rgba(0, 0, 0, 0.2), 0 0 1px 1px rgba(255, 255, 255, 0.05);
-  --shadow-inset: inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
-  --shadow-glow: 0 0 40px -10px var(--color-accent);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-glow: var(--accent-glow);
+  --color-surface: var(--surface);
+  --color-surface-card: var(--surface-card);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-ink: var(--ink);
+  --color-line: var(--line);
+  --color-line-gold: var(--line-gold);
+  --color-titanium: var(--titanium);
+  --color-gold: var(--gold);
+  --color-gold-light: var(--gold-light);
+  --color-gold-dark: var(--gold-dark);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+html {
+  scroll-behavior: auto; /* Let Lenis handle smooth scrolling */
+  background-color: #05070a;
+  color: #f3f6fc;
+}
+
+/* Lenis recommended css */
+html.lenis, html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
 }
 
 body {
-  background-color: var(--background);
+  background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans);
+  font-family: var(--font-body), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: rgba(212, 175, 55, 0.3);
+  color: #ffffff;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-body), sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), ui-monospace, monospace;
+}
+
+/* Luxury Card Smoked Glass Styling */
+.luxury-card {
+  background: radial-gradient(
+    120% 120% at 50% 0%,
+    rgba(25, 33, 50, 0.5) 0%,
+    rgba(10, 14, 23, 0.75) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s ease;
+}
+
+.luxury-card:hover {
+  border-color: rgba(212, 175, 55, 0.35);
+  box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(212, 175, 55, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Metallic Gold Shimmer Effect */
+.gold-gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #fef08a 40%, #d4af37 75%, #b48a28 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.titanium-gradient-text {
+  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Subtle architectural grid pattern overlay */
+.bg-void-grid {
+  background-size: 60px 60px;
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
 }

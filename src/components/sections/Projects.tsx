@@ -1,191 +1,426 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
 import Image from "next/image";
-import { SectionBackground } from "@/components/shared/SectionBackground";
-import { SectionReveal } from "@/components/shared/SectionReveal";
-
-const projects = [
-  {
-    title: "Face Recognition Attendance",
-    architecture:
-      "Python-based core utilizing OpenCV for image processing, Haar Cascades for face detection, and LBPH for recognition, served via a Flask API.",
-    tech: ["Python", "OpenCV", "LBPH", "Flask", "Haar Cascade"],
-    image: [
-      "/projects/Screenshot (34).png",
-      "/projects/Screenshot (35).png",
-      "/projects/Screenshot (36).png",
-    ],
-    isMobile: false,
-  },
-  {
-    title: "Digital Invitation SaaS",
-    architecture:
-      "Next.js frontend with SSR for SEO, backed by PostgreSQL for multi-tenant data isolation and a custom routing layer for domain mapping.",
-    tech: ["Next.js", "PostgreSQL", "TypeScript", "Tailwind"],
-    image: [
-      "/projects/Screenshot (41).png",
-      "/projects/Screenshot (42).png",
-      "/projects/Screenshot (40).png",
-    ],
-    isMobile: false,
-  },
-  {
-    title: "Self Hosted Home Server",
-    architecture:
-      "Repurposed hardware running a containerized Docker environment, orchestrated by Ansible, with Cloudflare Tunnels handling secure, zero-trust internet exposure.",
-    tech: ["Docker", "Ansible", "Cloudflare", "Prometheus"],
-    image: "/projects/Screenshot (43).png",
-    isMobile: false,
-  },
-  {
-    title: "UMKM Mapping & Promotion Platform",
-    architecture:
-      "Cross-platform mobile application built with Flutter, integrating Google Maps API for geospatial mapping and a Firebase backend for real-time content management.",
-    tech: ["Flutter", "Firebase", "Maps API", "Dart"],
-    image: [
-      "/projects/Login UMKM.jpeg",
-      "/projects/Maps UMKM.jpeg",
-      "/projects/Home UMKM.jpeg",
-    ],
-    isMobile: true,
-  },
-];
+import { motion, AnimatePresence } from "motion/react";
+import { SpatialCard } from "@/components/shared/SpatialCard";
+import { FEATURED_PROJECTS, type FeaturedProject } from "@/data/portfolio";
 
 export function Projects() {
+  const [lightbox, setLightbox] = useState<{
+    project: FeaturedProject;
+    imageIdx: number;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setLightbox(null);
+      } else if (e.key === "ArrowRight") {
+        setLightbox((prev) =>
+          prev
+            ? {
+                ...prev,
+                imageIdx: (prev.imageIdx + 1) % prev.project.images.length,
+              }
+            : null
+        );
+      } else if (e.key === "ArrowLeft") {
+        setLightbox((prev) =>
+          prev
+            ? {
+                ...prev,
+                imageIdx:
+                  (prev.imageIdx - 1 + prev.project.images.length) %
+                  prev.project.images.length,
+              }
+            : null
+        );
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [lightbox]);
+
   return (
-    <section
-      id="projects"
-      className="py-24 bg-background relative border-t border-white/5 overflow-hidden"
-    >
-      <SectionBackground />
-      <div className="container mx-auto px-6 max-w-6xl relative z-10">
-        <SectionReveal>
-          <SectionReveal.Item className="mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-foreground">
-              Featured Work
-            </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl">
-              Detailed case studies of systems I've architected and built.
-            </p>
-          </SectionReveal.Item>
+    <section id="projects" className="relative z-10 px-4 sm:px-6">
+      <SpatialCard
+        badge="Selected Work"
+        title="Featured Projects"
+        subtitle="Full-stack systems, AI media tooling, and SaaS applications designed, built, and shipped into real use."
+      >
+        <div className="space-y-8 sm:space-y-12">
+          {FEATURED_PROJECTS.map((project, index) => (
+            <ProjectShowcaseCard
+              key={project.id}
+              project={project}
+              index={index}
+              onOpenLightbox={(imageIdx) => setLightbox({ project, imageIdx })}
+            />
+          ))}
+        </div>
+      </SpatialCard>
 
-          <SectionReveal.Item>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {projects.map((project, index) => (
-                <motion.div
-                  key={index}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.5, delay: index * 0.1 }}
-                  className="group bg-card/40 backdrop-blur-md border border-white/5 rounded-2xl overflow-hidden shadow-subtle shadow-inset hover:border-white/10 transition-colors flex flex-col"
-                >
-                  {/* Project Mockup */}
-                  <ProjectImage
-                    image={project.image}
-                    title={project.title}
-                    isMobile={project.isMobile}
-                  />
-
-                  {/* Content — title + architecture only */}
-                  <div className="p-8 flex flex-col flex-1 relative z-20">
-                    <h3 className="text-2xl font-bold mb-4 text-foreground">
-                      {project.title}
-                    </h3>
-
-                    <div className="mb-6 flex-1">
-                      <h4 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-                        Architecture
-                      </h4>
-                      <p className="text-foreground/80 leading-relaxed text-sm">
-                        {project.architecture}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap gap-2 mt-auto pt-6 border-t border-white/5">
-                      {project.tech.map((t, i) => (
-                        <span
-                          key={i}
-                          className="text-xs font-medium px-2.5 py-1 rounded bg-white/5 border border-white/5 text-muted-foreground"
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+      {/* Fullscreen Lightbox Preview */}
+      <AnimatePresence>
+        {lightbox && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${lightbox.project.title} screenshot preview`}
+            onClick={() => setLightbox(null)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/88 p-4 backdrop-blur-md sm:p-8"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.96 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#070b14] shadow-2xl"
+            >
+              {/* Lightbox Header */}
+              <div className="flex items-center justify-between gap-4 border-b border-white/10 bg-white/[0.03] px-4 py-3 sm:px-5">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="hidden items-center gap-1.5 sm:flex">
+                    <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-amber-500/70" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500/70" />
                   </div>
-                </motion.div>
-              ))}
-            </div>
-          </SectionReveal.Item>
-        </SectionReveal>
-      </div>
+                  <span className="truncate font-mono text-xs text-slate-200 sm:text-sm">
+                    {lightbox.project.title} —{" "}
+                    {lightbox.project.images[lightbox.imageIdx]?.label}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setLightbox(null)}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 font-mono text-sm text-slate-300 transition-colors hover:border-[#d4af37]/50 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
+                  aria-label="Close preview"
+                >
+                  ✕
+                </button>
+              </div>
+
+              {/* Lightbox Image */}
+              <div className="flex flex-1 items-center justify-center overflow-auto bg-[#05070a] p-3 sm:p-5">
+                {lightbox.project.images[lightbox.imageIdx] && (
+                  <Image
+                    src={lightbox.project.images[lightbox.imageIdx].src}
+                    alt={`${lightbox.project.title} — ${lightbox.project.images[lightbox.imageIdx].label}`}
+                    width={lightbox.project.images[lightbox.imageIdx].width}
+                    height={lightbox.project.images[lightbox.imageIdx].height}
+                    className="max-h-[72vh] w-auto max-w-full rounded-lg object-contain"
+                    sizes="95vw"
+                  />
+                )}
+              </div>
+
+              {/* Lightbox Controls */}
+              {lightbox.project.images.length > 1 && (
+                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-white/[0.02] px-4 py-3 sm:px-5">
+                  <div className="flex flex-wrap gap-2">
+                    {lightbox.project.images.map((img, idx) => (
+                      <button
+                        key={img.src}
+                        type="button"
+                        onClick={() =>
+                          setLightbox((prev) =>
+                            prev ? { ...prev, imageIdx: idx } : null
+                          )
+                        }
+                        className={`rounded-lg border px-3 py-1 font-mono text-xs transition-colors ${
+                          lightbox.imageIdx === idx
+                            ? "border-[#d4af37] bg-[#d4af37]/15 text-[#fef08a]"
+                            : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white"
+                        }`}
+                      >
+                        {img.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightbox((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                imageIdx:
+                                  (prev.imageIdx - 1 + prev.project.images.length) %
+                                  prev.project.images.length,
+                              }
+                            : null
+                        )
+                      }
+                      className="rounded-lg border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-200 transition-colors hover:border-[#d4af37]/50 hover:text-white"
+                    >
+                      ← Prev
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightbox((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                imageIdx:
+                                  (prev.imageIdx + 1) % prev.project.images.length,
+                              }
+                            : null
+                        )
+                      }
+                      className="rounded-lg border border-white/10 bg-white/5 px-3 py-1 font-mono text-xs text-slate-200 transition-colors hover:border-[#d4af37]/50 hover:text-white"
+                    >
+                      Next →
+                    </button>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
 
-/** Extracted project image display — handles both single image and multi-card fan layouts. */
-function ProjectImage({
-  image,
-  title,
-  isMobile,
+function ProjectShowcaseCard({
+  project,
+  index,
+  onOpenLightbox,
 }: {
-  image: string | string[];
-  title: string;
-  isMobile: boolean;
+  project: FeaturedProject;
+  index: number;
+  onOpenLightbox: (imageIdx: number) => void;
 }) {
-  return (
-    <div className="h-64 bg-black/50 border-b border-white/5 relative overflow-hidden flex items-center justify-center perspective-[1000px]">
-      <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent z-20 pointer-events-none" />
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
+  const currentImage = project.images[activeImageIdx] ?? project.images[0];
 
-      {Array.isArray(image) ? (
-        <div className="relative w-full h-full flex items-center justify-center mt-12 transform-style-3d">
-          {/* Left Card */}
-          <div
-            className={`absolute ${isMobile ? "w-[28%] aspect-[9/16] -translate-x-16" : "w-[60%] aspect-[16/9] -translate-x-12"} rounded-lg overflow-hidden border border-white/10 shadow-2xl translate-y-4 -rotate-6 opacity-60 group-hover:-translate-x-20 group-hover:-rotate-12 group-hover:opacity-80 transition-all duration-500 ease-out z-0`}
-          >
-            <Image
-              src={image[0]}
-              alt={`${title} Screenshot 1`}
-              fill
-              sizes="(max-width: 768px) 50vw, 30vw"
-              className="object-cover"
-            />
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.55, delay: Math.min(index * 0.08, 0.24) }}
+      className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#070b14]/90 p-4 backdrop-blur-xl transition-colors duration-300 hover:border-[#d4af37]/45 sm:rounded-3xl sm:p-6 md:p-8"
+    >
+      {/* Card Top Metadata */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4 sm:pb-5">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <span className="font-mono text-xs font-bold text-[#d4af37] sm:text-sm">
+            0{index + 1}
+          </span>
+          <span className="h-1 w-1 rounded-full bg-slate-500" />
+          <span className="font-mono text-[11px] uppercase tracking-wider text-slate-300 sm:text-xs">
+            {project.role}
+          </span>
+        </div>
+        <span className="rounded-full border border-[#d4af37]/30 bg-[#d4af37]/10 px-3 py-1 font-mono text-[10px] font-medium text-[#fef08a] sm:text-xs">
+          {project.statusLabel}
+        </span>
+      </div>
+
+      <div className="mt-6 grid items-center gap-6 sm:mt-7 lg:grid-cols-12 lg:gap-9">
+        {/* Left Column: Details, Highlights, Links & Tech */}
+        <div className="min-w-0 lg:col-span-5">
+          <h3 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">
+            {project.title}
+          </h3>
+          <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-[15px]">
+            {project.summary}
+          </p>
+
+          <ul className="mt-4 space-y-2">
+            {project.highlights.map((highlight) => (
+              <li
+                key={highlight}
+                className="flex items-start gap-2.5 text-xs leading-relaxed text-slate-300 sm:text-sm"
+              >
+                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#d4af37]" />
+                <span>{highlight}</span>
+              </li>
+            ))}
+          </ul>
+
+          {/* Tech Stack */}
+          <div className="mt-5 flex flex-wrap gap-1.5 sm:gap-2">
+            {project.tech.map((t) => (
+              <span
+                key={t}
+                className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[11px] text-slate-200 transition-colors hover:border-[#d4af37]/40 hover:text-[#fef08a]"
+              >
+                {t}
+              </span>
+            ))}
           </div>
-          {/* Right Card */}
-          <div
-            className={`absolute ${isMobile ? "w-[28%] aspect-[9/16] translate-x-16" : "w-[60%] aspect-[16/9] translate-x-12"} rounded-lg overflow-hidden border border-white/10 shadow-2xl translate-y-4 rotate-6 opacity-60 group-hover:translate-x-20 group-hover:rotate-12 group-hover:opacity-80 transition-all duration-500 ease-out z-0`}
-          >
-            <Image
-              src={image[1]}
-              alt={`${title} Screenshot 2`}
-              fill
-              sizes="(max-width: 768px) 50vw, 30vw"
-              className="object-cover"
-            />
-          </div>
-          {/* Center Card */}
-          <div
-            className={`absolute ${isMobile ? "w-[34%] aspect-[9/16]" : "w-[65%] aspect-[16/9]"} rounded-lg overflow-hidden border border-white/20 shadow-[0_0_30px_rgba(34,211,238,0.15)] opacity-90 group-hover:-translate-y-4 group-hover:scale-105 group-hover:opacity-100 transition-all duration-500 ease-out z-10`}
-          >
-            <Image
-              src={image[2]}
-              alt={`${title} Screenshot 3`}
-              fill
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="object-cover"
-            />
+
+          {/* Action Links */}
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
+            {project.liveUrl && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-gradient-to-r from-[#d4af37] to-[#f59e0b] px-4 py-2 text-xs font-semibold text-black transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:text-sm"
+              >
+                <span>Visit Live Site</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-[#d4af37]/50 hover:bg-white/10 hover:text-[#fef08a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:text-sm"
+              >
+                <span>GitHub Repo</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            {!project.repoUrl && (
+              <span className="inline-flex min-h-[40px] items-center rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-2 font-mono text-[11px] text-slate-400">
+                Source code private
+              </span>
+            )}
           </div>
         </div>
-      ) : (
-        <Image
-          src={image}
-          alt={title}
-          fill
-          sizes="(max-width: 768px) 100vw, 50vw"
-          className="object-cover opacity-60 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700 z-0"
-        />
-      )}
-    </div>
+
+        {/* Right Column: Clean Device/Browser Mockup Stage (Zero Cropping) + Tabs */}
+        <div className="flex w-full min-w-0 flex-col gap-3.5 lg:col-span-7">
+          {/* Padded Showcase Stage */}
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-[#121a2d]/90 via-[#0a0f1c] to-[#060910] p-3 sm:p-5">
+            {/* Subtle Gold Ambient Glow Behind Mockup */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-12 right-1/4 h-40 w-40 rounded-full bg-[#d4af37]/12 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-10 left-1/4 h-36 w-36 rounded-full bg-sky-400/8 blur-3xl"
+            />
+
+            {/* Browser / Desktop App Window Frame */}
+            <div className="relative overflow-hidden rounded-xl border border-white/15 bg-[#05070a] shadow-[0_24px_60px_rgba(0,0,0,0.85)]">
+              {/* Window Chrome Top Bar */}
+              <div className="grid grid-cols-[auto_1fr_auto] items-center gap-2 border-b border-white/10 bg-[#0d1320] px-3 py-2 sm:px-4 sm:py-2.5">
+                <div className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-2.5 rounded-full bg-red-500/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-amber-400/75" />
+                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/75" />
+                </div>
+
+                {/* Address Bar Pill or Desktop Window Title */}
+                <div className="flex min-w-0 justify-center">
+                  {project.mockupKind === "browser" ? (
+                    <div className="flex max-w-full items-center gap-1.5 truncate rounded-md border border-white/10 bg-black/40 px-2.5 py-0.5 font-mono text-[10px] text-slate-300 sm:px-3 sm:text-[11px]">
+                      <span className="text-emerald-400" aria-hidden="true">
+                        ●
+                      </span>
+                      <span className="truncate">{project.windowTitle}</span>
+                    </div>
+                  ) : (
+                    <span className="truncate font-mono text-[10px] text-slate-300 sm:text-[11px]">
+                      {project.windowTitle}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenLightbox(activeImageIdx)}
+                  className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 font-mono text-[10px] text-slate-300 transition-colors hover:border-[#d4af37]/50 hover:text-[#fef08a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
+                  aria-label={`Zoom ${project.title} screenshot`}
+                >
+                  Zoom ⤢
+                </button>
+              </div>
+
+              {/* Full Uncropped Screenshot Viewport */}
+              <button
+                type="button"
+                onClick={() => onOpenLightbox(activeImageIdx)}
+                className="group/img relative block w-full cursor-zoom-in overflow-hidden bg-[#05070a] text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37]"
+                aria-label={`Open full preview of ${project.title} — ${currentImage.label}`}
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={currentImage.src}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    className="w-full"
+                  >
+                    <Image
+                      src={currentImage.src}
+                      alt={`${project.title} — ${currentImage.label}`}
+                      width={currentImage.width}
+                      height={currentImage.height}
+                      className="block h-auto w-full object-contain"
+                      sizes="(max-width: 1024px) 100vw, 56vw"
+                      priority={index === 0 && activeImageIdx === 0}
+                    />
+                  </motion.div>
+                </AnimatePresence>
+
+                {/* Subtle hover zoom cue */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3 bottom-3 rounded-lg border border-white/15 bg-black/75 px-2.5 py-1 font-mono text-[10px] text-slate-200 opacity-0 backdrop-blur-md transition-opacity group-hover/img:opacity-100"
+                >
+                  Click to expand ⤢
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Screen Selector Tabs */}
+          {project.images.length > 1 && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2"
+              role="tablist"
+              aria-label={`${project.title} screenshots`}
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                {project.images.map((img, idx) => (
+                  <button
+                    key={img.src}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeImageIdx === idx}
+                    onClick={() => setActiveImageIdx(idx)}
+                    className={`flex min-h-[38px] items-center gap-2 rounded-lg border px-3 py-1.5 font-mono text-[11px] transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#d4af37] sm:px-3.5 sm:text-xs ${
+                      activeImageIdx === idx
+                        ? "border-[#d4af37] bg-[#d4af37]/15 text-[#fef08a]"
+                        : "border-white/10 bg-white/5 text-slate-300 hover:border-white/25 hover:text-white"
+                    }`}
+                  >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        activeImageIdx === idx ? "bg-[#d4af37]" : "bg-slate-500"
+                      }`}
+                    />
+                    <span>{img.label}</span>
+                  </button>
+                ))}
+              </div>
+              <span className="hidden font-mono text-[11px] text-slate-500 sm:inline">
+                Click mockup to zoom
+              </span>
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.article>
   );
 }

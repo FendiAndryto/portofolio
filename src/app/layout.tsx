@@ -1,29 +1,32 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
-import { CommandMenu } from "@/components/shared/CommandMenu";
+import { Syne, Figtree, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
+import { Providers } from "@/components/shared/Providers";
+import { ScrollProgress } from "@/components/shared/ScrollProgress";
+import { CursorFollower } from "@/components/shared/CursorFollower";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const syne = Syne({
+  variable: "--font-display",
   subsets: ["latin"],
-  preload: false,
+  weight: ["500", "600", "700", "800"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const figtree = Figtree({
+  variable: "--font-body",
   subsets: ["latin"],
-  preload: false,
+  weight: ["400", "500", "600", "700"],
 });
 
-const inter = Inter({
-  variable: "--font-inter",
+const jetbrains = JetBrains_Mono({
+  variable: "--font-mono",
   subsets: ["latin"],
-  preload: false,
+  weight: ["400", "500"],
 });
 
 export const metadata: Metadata = {
-  title: "Fendi Andriyanto | Full Stack Developer & Infrastructure Engineer",
-  description: "Building mobile apps, web applications, AI-powered systems, and self-hosted infrastructure.",
+  title: "Fendi Andriyanto | Full-Stack & Mobile Software Developer",
+  description:
+    "Full-stack and mobile developer building React Native, Next.js, FastAPI, and Laravel applications—from clean UI to self-hosted Linux deployments.",
 };
 
 export default function RootLayout({
@@ -32,10 +35,16 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${inter.variable} dark antialiased`}>
-      <body className="min-h-screen bg-background text-foreground selection:bg-accent/30 selection:text-accent-cyan">
-        {children}
-        <CommandMenu />
+    <html
+      lang="en"
+      className={`${syne.variable} ${figtree.variable} ${jetbrains.variable} h-full antialiased`}
+    >
+      <body className="min-h-full flex flex-col bg-background text-foreground">
+        <Providers>
+          <ScrollProgress />
+          <CursorFollower />
+          {children}
+        </Providers>
       </body>
     </html>
   );

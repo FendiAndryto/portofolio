@@ -1,57 +1,45 @@
 "use client";
 
-import { motion, type Variants } from "framer-motion";
+import { motion, stagger, type Variants } from "motion/react";
 import { type ReactNode } from "react";
 
 const sectionVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 40,
-  },
+  hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    y: 0,
     transition: {
-      duration: 0.8,
-      ease: [0.25, 0.4, 0.25, 1],
-      staggerChildren: 0.12,
+      delayChildren: stagger(0.1),
     },
   },
 };
 
 const childVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 24,
-  },
+  hidden: { opacity: 0, y: 28, filter: "blur(6px)" },
   visible: {
     opacity: 1,
     y: 0,
+    filter: "blur(0px)",
     transition: {
-      duration: 0.6,
-      ease: [0.25, 0.4, 0.25, 1],
+      type: "spring",
+      bounce: 0.25,
+      duration: 0.7,
     },
   },
 };
 
-interface SectionRevealProps {
+export function SectionReveal({
+  children,
+  className,
+}: {
   children: ReactNode;
   className?: string;
-  /** Fraction of element visible before triggering (0–1). Default: 0.15 */
-  threshold?: number;
-}
-
-/**
- * Wraps section content with a viewport-triggered stagger reveal.
- * Children wrapped in `<SectionReveal.Item>` animate in sequence.
- */
-export function SectionReveal({ children, className, threshold = 0.15 }: SectionRevealProps) {
+}) {
   return (
     <motion.div
       variants={sectionVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: threshold }}
+      viewport={{ once: true, amount: 0.2 }}
       className={className}
     >
       {children}
@@ -59,7 +47,6 @@ export function SectionReveal({ children, className, threshold = 0.15 }: Section
   );
 }
 
-/** Animatable child item — inherits stagger timing from parent SectionReveal. */
 SectionReveal.Item = function SectionRevealItem({
   children,
   className,
